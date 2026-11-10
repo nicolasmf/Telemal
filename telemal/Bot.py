@@ -1,8 +1,9 @@
 import os
 import sys
+
 import requests
 
-from .Channel import Channel
+from .channel import Channel
 
 
 class Bot:
@@ -37,17 +38,15 @@ class Bot:
         export_text_messages: Export text messages from a channel.
     """
 
-    token = ""
-    first_name = ""
-    username = ""
-    json_updates = []
-    chat_count = 0
-    chat_list = []
-    commands = []
-    channels = {}
-
     def __init__(self, token):
         self.token = token
+
+        self.chat_count = 0
+        self.first_name = ""
+        self.username = ""
+        self.chat_list = []
+        self.commands = []
+        self.channels = {}
 
         self.get_me(token)
         self.get_chats()
@@ -177,10 +176,7 @@ class Bot:
         url = f"https://api.telegram.org/bot{self.token}/leaveChat?chat_id={chat_id}"
         response = requests.get(url)
 
-        if response.json()["ok"]:
-            return True
-        else:
-            return False
+        return bool(response.json()["ok"])
 
     def is_in_channel(self, chat_id: str) -> bool:
         """
@@ -205,10 +201,8 @@ class Bot:
         url = f"https://api.telegram.org/bot{self.token}/getChatAdministrators?chat_id={chat_id}"
         response = requests.get(url)
 
-        if response.json()["ok"]:
-            return True
-        else:
-            return False
+        return bool(response.json()["ok"])
+
 
     def get_file_count(self, chat_id: str) -> tuple[dict, dict]:
         """
@@ -300,8 +294,8 @@ class Bot:
             print(
                 f"File downloaded successfully: ./{chat_id.replace('-', '')}/{file_name}"
             )
-        except Exception as e:
-            print(f"Error downloading file: {e}")
+        except requests.HTTPError:
+            print(f"Error downloading file: {requests.HTTPError}")
 
     def download_all_files(self, chat_id: str, file_type: str | None = None):
         """
@@ -451,8 +445,8 @@ class Bot:
         """
 
         url = f"https://api.telegram.org/bot{self.token}/sendDocument?chat_id={chat_id}"
-        files = {"document": open(file_path, "rb")}
-        response = requests.post(url, files=files)
+        with open(file_path, "rb") as f:
+            response = requests.post(url, files={"document": f})
 
         return response.json()["ok"]
 
@@ -481,7 +475,6 @@ class Bot:
         with open(
             f"./{chat_id.replace('-', '')}/messages.txt", "w", encoding="utf-8"
         ) as file:
-            for message in messages:
-                file.write(message + "\n")
+            file.writelines(message + "\n" for message in messages)
 
         return True

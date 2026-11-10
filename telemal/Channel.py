@@ -1,7 +1,8 @@
+from datetime import datetime
+
 import requests
 
-from .User import User
-from datetime import datetime
+from .user import User
 
 
 class Channel:
@@ -32,25 +33,19 @@ class Channel:
 
     """
 
-    id = ""
-    token = ""
-    bot_permissions = []
-    name = ""
-    all_messages = []
-    parsed_messages = []
-    last_message_id = 0
-    invite_link = ""
-    admins = []
-    user_count = 0
-    all_messages_ids = []
-
     def __init__(
         self,
         id,
         bot_token,
     ):
-        self.id = id
         self.token = bot_token
+        self.id = id
+        self.all_messages_ids = []
+        self.all_messages = []
+        self.parsed_messages = []
+        self.last_message_id = 0
+        self.user_count = 0
+
         self.invite_link, self.bot_permissions, self.admins, self.name = (
             self.get_chat_information()
         )
@@ -63,8 +58,9 @@ class Channel:
         Returns:
             A list of all parsed messages in the channel.
         """
-
         parsed_message = []
+        forwarded_message_id = -1
+        all_messages = []
 
         last_message_id = self.get_last_message_id()
         self.delete_message(last_message_id)
@@ -72,8 +68,6 @@ class Channel:
         if last_message_id == -1:
             print("[-] Error: Couldn't get last message id.")
             return [""]
-
-        all_messages = []
 
         if last_message_id == self.last_message_id + 1:
             return self.parsed_messages

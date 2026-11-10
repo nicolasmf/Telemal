@@ -1,29 +1,29 @@
 import os
-import sys
 import pickle
 import platform
+import sys
 
-from .Bot import Bot
+from .bot import Bot
 
 if "android" in platform.platform():
     LOGO = """
-▗▄▄▄▖▗▄▄▄▖▗▖   ▗▄▄▄▖▗▖  ▗▖ ▗▄▖ ▗▖   
-  █  ▐▌   ▐▌   ▐▌   ▐▛▚▞▜▌▐▌ ▐▌▐▌   
-  █  ▐▛▀▀▘▐▌   ▐▛▀▀▘▐▌  ▐▌▐▛▀▜▌▐▌   
+▗▄▄▄▖▗▄▄▄▖▗▖   ▗▄▄▄▖▗▖  ▗▖ ▗▄▖ ▗▖
+  █  ▐▌   ▐▌   ▐▌   ▐▛▚▞▜▌▐▌ ▐▌▐▌
+  █  ▐▛▀▀▘▐▌   ▐▛▀▀▘▐▌  ▐▌▐▛▀▜▌▐▌
   █  ▐▙▄▄▖▐▙▄▄▖▐▙▄▄▖▐▌  ▐▌▐▌ ▐▌▐▙▄▄▖ V1.2.24
-  Telegram Bot Control Toolkit  
-                            
+  Telegram Bot Control Toolkit
+
 """
 else:
     LOGO = """
-████████╗███████╗██╗     ███████╗███╗   ███╗ █████╗ ██╗     
-╚══██╔══╝██╔════╝██║     ██╔════╝████╗ ████║██╔══██╗██║     
-   ██║   █████╗  ██║     █████╗  ██╔████╔██║███████║██║     
-   ██║   ██╔══╝  ██║     ██╔══╝  ██║╚██╔╝██║██╔══██║██║     
+████████╗███████╗██╗     ███████╗███╗   ███╗ █████╗ ██╗
+╚══██╔══╝██╔════╝██║     ██╔════╝████╗ ████║██╔══██╗██║
+   ██║   █████╗  ██║     █████╗  ██╔████╔██║███████║██║
+   ██║   ██╔══╝  ██║     ██╔══╝  ██║╚██╔╝██║██╔══██║██║
    ██║   ███████╗███████╗███████╗██║ ╚═╝ ██║██║  ██║███████╗
    ╚═╝   ╚══════╝╚══════╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝ V1.2.24
     Telegram Bot Control Toolkit
-    
+
 """
 
 
@@ -201,7 +201,7 @@ def print_channel_informations(bot: Bot, chat_id: str, is_private: bool):
 
         print(f"[+] Invite Link: {invite_link}")
 
-        print(f"[+] Permissions:", end=" ")
+        print("[+] Permissions:", end=" ")
         print(*permissions, sep=", ")
 
     print(f"\n[+] Users: {int(bot.channels[chat_id].user_count) - 1}")
@@ -211,15 +211,15 @@ def print_channel_informations(bot: Bot, chat_id: str, is_private: bool):
         print(f"    - {admin}")
 
 
-def channel_menu(bot: Bot, chat_id: str | None = None, chat_name: str | None = None):
+def channel_menu(bot: Bot, chat_id: str = "None", chat_name: str = "None"):
     clear_screen()
 
-    if not chat_id:
+    if chat_id == "None":
         chat_id = bot.chat_list[0].split("$$$$$")[1]
 
     bot.add_channel(chat_id)
 
-    if not chat_name:
+    if chat_name == "None" :
         chat_name = bot.channels[chat_id].name
 
     print(LOGO)
@@ -245,7 +245,7 @@ def channel_menu(bot: Bot, chat_id: str | None = None, chat_name: str | None = N
 
         print_channel_informations(bot, chat_id, is_private=True)
 
-        print("")
+        print()
 
         print("1. List all messages.")
         print("2. Send a message.")
@@ -311,7 +311,7 @@ def channel_menu(bot: Bot, chat_id: str | None = None, chat_name: str | None = N
 
         print_channel_informations(bot, chat_id, is_private=False)
 
-        print("")
+        print()
 
         print("1. List all messages.")
         print("2. Send a message.")
@@ -412,7 +412,7 @@ def file_menu(bot: Bot, chat_id: str, chat_name: str):
         for extension, count in document_extensions.items():
             print(f"    - {extension}: {count}")
 
-    print("")
+    print()
     print("1. Download all files.")
 
     if document_extensions:
@@ -469,6 +469,6 @@ def file_menu(bot: Bot, chat_id: str, chat_name: str):
 def main():
     try:
         main_menu()
-    except KeyboardInterrupt or EOFError:
+    except (KeyboardInterrupt, EOFError):
         print("\n[-] Exiting...")
         sys.exit(0)
